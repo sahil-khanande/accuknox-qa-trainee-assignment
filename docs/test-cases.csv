@@ -1,0 +1,19 @@
+Test Case ID,Module,Scenario,Steps,Expected Result,Type,Priority
+TC-01,Wisecow App,App serves wisdom on port 4499,1. Run container/pod 2. Open http://<host>:4499,HTTP 200 with cowsay fortune text in <pre> block,Functional,High
+TC-02,Wisecow App,New fortune on each request,1. Refresh page 5 times,Different fortune text on most refreshes,Functional,Medium
+TC-03,Docker,Image builds successfully,1. docker build -t wisecow .,Build completes without errors,Build,High
+TC-04,Docker,Container runs as non-root,1. docker run wisecow 2. Check process user,Process runs as user 'wisecow' not root,Security,Medium
+TC-05,Docker,Healthcheck passes,1. docker run -d wisecow 2. Wait 40s 3. docker ps,Container status shows (healthy),Functional,Medium
+TC-06,Kubernetes,Deployment creates 2 replicas,1. kubectl apply -k k8s/ 2. kubectl get pods,Both wisecow pods Running and Ready,Deployment,High
+TC-07,Kubernetes,Service exposes app,1. kubectl port-forward svc/wisecow 8080:80 2. Open localhost:8080,HTTP 200 wisdom page via Service,Deployment,High
+TC-08,Kubernetes,Pod self-healing,1. Delete one wisecow pod 2. kubectl get pods,New pod created automatically; replicas back to 2,Reliability,Medium
+TC-09,Kubernetes,Readiness probe gates traffic,1. Apply deployment 2. Watch endpoints during startup,Pod added to Service endpoints only after probe passes,Reliability,Medium
+TC-10,CI/CD,Image builds on push,1. Push commit to main 2. Check GitHub Actions,Workflow succeeds and image pushed to GHCR with latest + SHA tags,CI/CD,High
+TC-11,TLS,HTTPS redirect works,1. Open http://wisecow.example.com,Redirects to https:// with valid Let's Encrypt certificate,Security,Medium
+TC-12,TLS,Certificate auto-issued,1. kubectl get certificate wisecow-tls,Certificate READY=True; secret wisecow-tls exists,Security,Medium
+TC-13,System Health Script,Reports metrics,1. python3 scripts/system_health_monitor.py,Prints CPU/Memory/Disk % and process count,Functional,High
+TC-14,System Health Script,Alert on threshold breach,1. Run with --memory 1,ALERT line printed and appended to health_alerts.log; exit code 1,Functional,High
+TC-15,System Health Script,No alert when healthy,1. Run with --cpu 100 --memory 100 --disk 100,Status OK message; exit code 0,Functional,Medium
+TC-16,App Health Checker,Detects UP app,1. python3 scripts/app_health_checker.py https://example.com,Prints UP (HTTP 200); exit code 0,Functional,High
+TC-17,App Health Checker,Detects DOWN app,1. Run against stopped service URL,Prints DOWN with reason; exit code 1,Functional,High
+TC-18,App Health Checker,Retries before DOWN,1. Run with --retries 3 against flaky URL,Retries up to 3 times before declaring DOWN,Reliability,Low
